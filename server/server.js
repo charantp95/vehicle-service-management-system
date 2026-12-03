@@ -41,6 +41,15 @@ app.use(
 app.use(express.json({ limit: '2mb' }));
 app.use(morgan('dev'));
 
+app.get('/', (_req, res) => {
+  res.json({
+    success: true,
+    service: 'ApexDrive Vehicle Service Management API',
+    status: 'running',
+    health: '/api/health'
+  });
+});
+
 app.get('/api/health', async (_req, res) => {
   try {
     await testConnection();
