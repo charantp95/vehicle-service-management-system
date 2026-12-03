@@ -1,7 +1,14 @@
 import axios from 'axios';
 
+function resolveBaseUrl() {
+  const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return '/api';
+  if (raw.endsWith('/api')) return raw;
+  return `${raw}/api`;
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: resolveBaseUrl(),
   headers: {
     'Content-Type': 'application/json'
   }
@@ -16,7 +23,14 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (typeof response.data === 'string' && response.data.includes('<!doctype html')) {
+      return Promise.reject(
+        new Error('Backend API URL is not configured. Set VITE_API_URL on your frontend deployment.')
+      );
+    }
+    return response;
+  },
   (error) => {
     const message =
       error.response?.data?.message ||

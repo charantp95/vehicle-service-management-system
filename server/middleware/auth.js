@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { query } = require('../config/db');
 const { ApiError, asyncHandler } = require('./errorHandler');
+const { getJwtSecret } = require('../utils/helpers');
 
 const protect = asyncHandler(async (req, _res, next) => {
   const authHeader = req.headers.authorization;
@@ -9,7 +10,7 @@ const protect = asyncHandler(async (req, _res, next) => {
   }
 
   const token = authHeader.split(' ')[1];
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  const decoded = jwt.verify(token, getJwtSecret());
 
   const users = await query(
     `SELECT u.id, u.name, u.email, u.role, u.phone, u.avatar_url, u.is_active,

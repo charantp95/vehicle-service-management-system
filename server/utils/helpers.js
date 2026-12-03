@@ -1,9 +1,13 @@
 const jwt = require('jsonwebtoken');
 
+function getJwtSecret() {
+  return process.env.JWT_SECRET || 'apexdrive_default_jwt_secret_configure_in_env';
+}
+
 function signToken(user) {
   return jwt.sign(
     { id: user.id, role: user.role, email: user.email },
-    process.env.JWT_SECRET,
+    getJwtSecret(),
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 }
@@ -71,6 +75,7 @@ const BOOKING_STATUSES = [
 ];
 
 module.exports = {
+  getJwtSecret,
   signToken,
   generateBookingRef,
   generateInvoiceNumber,
