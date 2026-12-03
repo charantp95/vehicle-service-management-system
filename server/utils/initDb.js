@@ -5,8 +5,12 @@ const bcrypt = require('bcryptjs');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 async function initDatabase() {
+  const dbName = process.env.DB_NAME || 'vehicle_service_db';
   const schemaPath = path.resolve(__dirname, '../../database/schema.sql');
-  const schemaSql = fs.readFileSync(schemaPath, 'utf8');
+  const rawSchemaSql = fs.readFileSync(schemaPath, 'utf8');
+  const schemaSql = rawSchemaSql
+    .replace(/CREATE DATABASE IF NOT EXISTS\s+vehicle_service_db[\s\S]*?;/i, '')
+    .replace(/USE\s+vehicle_service_db\s*;/i, '');
 
   const connection = await mysql.createConnection({
     host: process.env.DB_HOST || '127.0.0.1',
@@ -18,8 +22,11 @@ async function initDatabase() {
   });
 
   try {
+    await connection.query(
+      `CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+    );
+    await connection.query(`USE \`${dbName}\``);
     await connection.query(schemaSql);
-    await connection.query(`USE \`${process.env.DB_NAME || 'vehicle_service_db'}\``);
 
     const [existingUsers] = await connection.query('SELECT COUNT(*) AS cnt FROM users');
     if (existingUsers[0].cnt > 0) {
