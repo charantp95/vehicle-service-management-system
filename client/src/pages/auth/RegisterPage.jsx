@@ -59,7 +59,7 @@ export default function RegisterPage() {
       <div className="card" style={{ width: '100%', maxWidth: 520, padding: 30 }}>
         <h1 style={{ fontSize: 25, fontWeight: 700, marginBottom: 6 }}>Create Customer Account</h1>
         <p style={{ fontSize: 13.5, color: '#A0A69F', marginBottom: 22 }}>
-          Manage your vehicles, book precision bays, and view live telemetry invoices.
+          Manage your vehicles, book precision service days, and view live telemetry invoices.
         </p>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

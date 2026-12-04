@@ -107,7 +107,7 @@ export default function AdminCustomers() {
                   <td style={{ color: '#A0A69F' }}>{c.city || '—'}</td>
                   <td className="font-mono" style={{ color: '#B7FF35' }}>{c.vehicle_count}</td>
                   <td className="font-mono">{c.booking_count}</td>
-                  <td className="font-mono" style={{ color: '#85D629' }}>${Number(c.total_spent || 0).toFixed(2)}</td>
+                  <td className="font-mono" style={{ color: '#85D629' }}>₹{Number(c.total_spent || 0).toFixed(2)}</td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: 6 }}>
                       <button

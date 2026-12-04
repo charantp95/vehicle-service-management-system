@@ -89,7 +89,7 @@ export default function AdminBookings() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700 }}>Appointment &amp; Bay Dispatch</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 700 }}>Appointment &amp; Day Dispatch</h1>
           <p style={{ color: '#A0A69F', fontSize: 13.5 }}>
             Assign master mechanics, update live status, and schedule walk-in appointments.
           </p>
@@ -135,7 +135,7 @@ export default function AdminBookings() {
                   </td>
                   <td>
                     <div>{b.service_name}</div>
-                    <div className="font-mono" style={{ fontSize: 12, color: '#85D629' }}>${Number(b.base_price).toFixed(2)}</div>
+                    <div className="font-mono" style={{ fontSize: 12, color: '#85D629' }}>₹{Number(b.base_price).toFixed(2)}</div>
                   </td>
                   <td style={{ fontSize: 12.5 }}>
                     <div>{String(b.appointment_date).slice(0, 10)}</div>
@@ -200,7 +200,7 @@ export default function AdminBookings() {
               <label className="form-label">Service Category *</label>
               <select className="form-control" required value={form.service_category_id} onChange={(e) => setForm({ ...form, service_category_id: e.target.value })}>
                 <option value="">Select service...</option>
-                {services.map((s) => <option key={s.id} value={s.id}>{s.name} (${s.base_price})</option>)}
+                {services.map((s) => <option key={s.id} value={s.id}>{s.name} (₹{s.base_price})</option>)}
               </select>
             </div>
             <div className="form-group">

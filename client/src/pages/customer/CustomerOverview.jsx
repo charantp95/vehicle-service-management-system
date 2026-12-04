@@ -46,7 +46,7 @@ export default function CustomerOverview() {
           { label: 'Registered Vehicles', value: stats.vehicles, icon: Car, color: '#B7FF35' },
           { label: 'Active Services', value: stats.active_bookings, icon: Clock, color: '#E89548' },
           { label: 'Completed Visits', value: stats.completed_bookings, icon: CheckCircle2, color: '#85D629' },
-          { label: 'Total Spent', value: `$${stats.total_spent.toFixed(2)}`, icon: CreditCard, color: '#B7FF35' }
+          { label: 'Total Spent', value: `₹${stats.total_spent.toFixed(2)}`, icon: CreditCard, color: '#B7FF35' }
         ].map((card) => {
           const Icon = card.icon;
           return (

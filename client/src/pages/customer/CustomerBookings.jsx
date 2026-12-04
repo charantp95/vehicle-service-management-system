@@ -183,7 +183,7 @@ export default function CustomerBookings() {
                     <ul style={{ marginTop: 6, paddingLeft: 18, fontSize: 13, color: '#A0A69F' }}>
                       {detail.parts_used.map((p) => (
                         <li key={p.id}>
-                          {p.part_name} &times; {p.quantity} (${Number(p.line_total).toFixed(2)})
+                          {p.part_name} &times; {p.quantity} (₹{Number(p.line_total).toFixed(2)})
                         </li>
                       ))}
                     </ul>
@@ -256,7 +256,7 @@ export default function CustomerBookings() {
         onClose={() => setCancelTarget(null)}
         onConfirm={handleCancel}
         title="Cancel Service Booking"
-        message={`Cancel appointment ${cancelTarget?.booking_ref}? This releases your reserved bay slot.`}
+        message={`Cancel appointment ${cancelTarget?.booking_ref}? This releases your reserved day slot.`}
         confirmLabel="Yes, Cancel Booking"
       />
     </div>

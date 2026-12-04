@@ -46,7 +46,7 @@ const recordPayment = asyncHandler(async (req, res) => {
   const payAmount = amount !== undefined ? Number(amount) : remaining;
 
   if (payAmount <= 0 || payAmount > remaining + 0.01) {
-    throw new ApiError(400, `Payment amount must be between $0.01 and $${remaining.toFixed(2)}.`);
+    throw new ApiError(400, `Payment amount must be between ₹0.01 and ₹${remaining.toFixed(2)}.`);
   }
 
   const txRef = generateTransactionRef();

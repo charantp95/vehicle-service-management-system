@@ -5,7 +5,7 @@ import {
   Car,
   CheckCircle2,
   Clock,
-  DollarSign,
+  IndianRupee,
   TrendingUp,
   Users,
   Wrench
@@ -41,8 +41,8 @@ export default function AdminOverview() {
     { label: 'Total Bookings', value: kpis.total_bookings, icon: CalendarCheck, accent: '#FFFFFF' },
     { label: 'Pending Services', value: kpis.pending_services, icon: Clock, accent: '#E89548' },
     { label: 'Completed Services', value: kpis.completed_services, icon: CheckCircle2, accent: '#B7FF35' },
-    { label: 'Monthly Revenue', value: `$${Number(kpis.monthly_revenue || 0).toLocaleString()}`, icon: TrendingUp, accent: '#B7FF35' },
-    { label: 'Total Paid Revenue', value: `$${Number(kpis.total_revenue || 0).toLocaleString()}`, icon: DollarSign, accent: '#85D629' }
+    { label: 'Monthly Revenue', value: `₹${Number(kpis.monthly_revenue || 0).toLocaleString('en-IN')}`, icon: TrendingUp, accent: '#B7FF35' },
+    { label: 'Total Paid Revenue', value: `₹${Number(kpis.total_revenue || 0).toLocaleString('en-IN')}`, icon: IndianRupee, accent: '#85D629' }
   ];
 
   return (
@@ -51,7 +51,7 @@ export default function AdminOverview() {
         <div>
           <h1 style={{ fontSize: 26, fontWeight: 700 }}>Command Center</h1>
           <p style={{ color: '#A0A69F', fontSize: 14 }}>
-            Real-time telemetry across customers, vehicles, workshop bays, and revenue.
+            Real-time telemetry across customers, vehicles, service days, and revenue.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
@@ -87,7 +87,7 @@ export default function AdminOverview() {
               <p style={{ fontSize: 12.5, color: '#A0A69F' }}>Monthly paid invoice volume</p>
             </div>
             <span className="badge badge-orange">
-              Unpaid: ${Number(kpis.unpaid_amount || 0).toFixed(2)}
+              Unpaid: ₹{Number(kpis.unpaid_amount || 0).toFixed(2)}
             </span>
           </div>
           <RevenueBarChart data={monthlyRevenueSeries} />

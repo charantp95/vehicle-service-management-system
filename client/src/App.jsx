@@ -65,7 +65,7 @@ const CUSTOMER_NAV = [
 ];
 
 const MECHANIC_NAV = [
-  { to: '/mechanic', label: 'Bay Overview', icon: LayoutDashboard, end: true },
+  { to: '/mechanic', label: 'Day Overview', icon: LayoutDashboard, end: true },
   { to: '/mechanic/jobs', label: 'Assigned Jobs', icon: Wrench },
   { to: '/mechanic/history', label: 'Completed History', icon: History },
   { to: '/mechanic/profile', label: 'Technician Profile', icon: UserIcon }
@@ -123,7 +123,7 @@ export default function App() {
               path="/mechanic"
               element={
                 <ProtectedRoute allowedRoles={['MECHANIC']}>
-                  <DashboardLayout navItems={MECHANIC_NAV} portalLabel="Technician Bay" />
+                  <DashboardLayout navItems={MECHANIC_NAV} portalLabel="Technician Day" />
                 </ProtectedRoute>
               }
             >

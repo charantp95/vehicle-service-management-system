@@ -43,7 +43,7 @@ export default function AdminReports() {
         </div>
         <div className="card">
           <h3 style={{ fontSize: 17, fontWeight: 600, marginBottom: 14 }}>Revenue by Service Category</h3>
-          <BreakdownBars items={analytics.categoryBreakdown} labelKey="name" valueKey="revenue" suffix="$" />
+          <BreakdownBars items={analytics.categoryBreakdown} labelKey="name" valueKey="revenue" suffix="₹" />
         </div>
       </div>
 

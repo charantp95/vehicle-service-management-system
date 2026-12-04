@@ -78,7 +78,7 @@ export default function AdminMechanics() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 24, fontWeight: 700 }}>Technician Roster</h1>
-          <p style={{ color: '#A0A69F', fontSize: 13.5 }}>Manage certified specialists, hourly rates, and bay availability.</p>
+          <p style={{ color: '#A0A69F', fontSize: 13.5 }}>Manage certified specialists, hourly rates, and day availability.</p>
         </div>
         <button
           className="btn btn-primary"
@@ -119,7 +119,7 @@ export default function AdminMechanics() {
                 </div>
                 <div>
                   <div style={{ fontSize: 11, color: '#A0A69F' }}>Rate/hr</div>
-                  <div className="font-mono" style={{ fontWeight: 700 }}>${Number(m.hourly_rate).toFixed(0)}</div>
+                  <div className="font-mono" style={{ fontWeight: 700 }}>₹{Number(m.hourly_rate).toFixed(0)}</div>
                 </div>
               </div>
 
@@ -193,7 +193,7 @@ export default function AdminMechanics() {
               <input type="number" className="form-control" value={form.experience_years} onChange={(e) => setForm({ ...form, experience_years: e.target.value })} />
             </div>
             <div className="form-group">
-              <label className="form-label">Hourly Rate ($)</label>
+              <label className="form-label">Hourly Rate (₹)</label>
               <input type="number" className="form-control" value={form.hourly_rate} onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })} />
             </div>
             <div className="form-group">

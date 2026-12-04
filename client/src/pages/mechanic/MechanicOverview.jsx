@@ -29,7 +29,7 @@ export default function MechanicOverview() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 700 }}>Technician Bay Overview</h1>
+          <h1 style={{ fontSize: 26, fontWeight: 700 }}>Technician Day Overview</h1>
           <p style={{ color: '#A0A69F', fontSize: 14 }}>
             Your active vehicle assignments, inspection logs, and customer rating.
           </p>
@@ -61,7 +61,7 @@ export default function MechanicOverview() {
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <h3 style={{ fontSize: 17, fontWeight: 600 }}>Active Bay Queue ({activeJobs.length})</h3>
+          <h3 style={{ fontSize: 17, fontWeight: 600 }}>Active Day Queue ({activeJobs.length})</h3>
           <Link to="/mechanic/jobs" style={{ fontSize: 13, color: '#B7FF35', fontWeight: 600 }}>
             Manage All Jobs &rarr;
           </Link>
@@ -71,7 +71,7 @@ export default function MechanicOverview() {
           <EmptyState
             icon={CheckCircle2}
             title="All assigned jobs completed"
-            description="No pending vehicles in your bay right now."
+            description="No pending vehicles in your queue for the day right now."
           />
         ) : (
           <div className="table-wrap">

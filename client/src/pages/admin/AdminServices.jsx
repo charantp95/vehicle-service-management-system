@@ -141,7 +141,7 @@ export default function AdminServices() {
                       <div style={{ fontWeight: 600 }}>{s.name}</div>
                       <div style={{ fontSize: 12, color: '#A0A69F', maxWidth: 460 }}>{s.description}</div>
                     </td>
-                    <td className="font-mono" style={{ color: '#B7FF35', fontWeight: 700 }}>${Number(s.base_price).toFixed(2)}</td>
+                    <td className="font-mono" style={{ color: '#B7FF35', fontWeight: 700 }}>₹{Number(s.base_price).toFixed(2)}</td>
                     <td className="font-mono">{s.estimated_duration_mins} mins</td>
                     <td>
                       <span className={`badge ${s.is_active ? 'badge-green' : 'badge-muted'}`}>
@@ -213,7 +213,7 @@ export default function AdminServices() {
                       <div style={{ fontSize: 12, color: '#A0A69F' }}>{p.supplier || 'OEM Direct'}</div>
                     </td>
                     <td><span className="badge badge-muted">{p.category}</span></td>
-                    <td className="font-mono">${Number(p.unit_price).toFixed(2)}</td>
+                    <td className="font-mono">₹{Number(p.unit_price).toFixed(2)}</td>
                     <td>
                       <span className={`badge ${p.stock_quantity <= p.reorder_level ? 'badge-orange' : 'badge-green'}`}>
                         {p.stock_quantity} units
@@ -265,7 +265,7 @@ export default function AdminServices() {
           </div>
           <div className="grid-3" style={{ gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Base Price ($)</label>
+              <label className="form-label">Base Price (₹)</label>
               <input type="number" step="0.01" className="form-control" required value={svcForm.base_price} onChange={(e) => setSvcForm({ ...svcForm, base_price: e.target.value })} />
             </div>
             <div className="form-group">
@@ -307,7 +307,7 @@ export default function AdminServices() {
           </div>
           <div className="grid-3" style={{ gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Unit Price ($)</label>
+              <label className="form-label">Unit Price (₹)</label>
               <input type="number" step="0.01" className="form-control" required value={partForm.unit_price} onChange={(e) => setPartForm({ ...partForm, unit_price: e.target.value })} />
             </div>
             <div className="form-group">

@@ -227,7 +227,7 @@ export default function MechanicJobs({ mode = 'active' }) {
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">Labour Charges ($)</label>
+                <label className="form-label">Labour Charges (₹)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -292,7 +292,7 @@ export default function MechanicJobs({ mode = 'active' }) {
                       >
                         {partsCatalog.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {p.name} (${Number(p.unit_price).toFixed(2)} • Stock: {p.stock_quantity})
+                            {p.name} (₹{Number(p.unit_price).toFixed(2)} • Stock: {p.stock_quantity})
                           </option>
                         ))}
                       </select>

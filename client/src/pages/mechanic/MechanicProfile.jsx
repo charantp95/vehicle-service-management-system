@@ -61,7 +61,7 @@ export default function MechanicProfile() {
             <input className="form-control" value={form.specialization} onChange={(e) => setForm({ ...form, specialization: e.target.value })} />
           </div>
           <div className="form-group">
-            <label className="form-label">Bay Availability Status</label>
+            <label className="form-label">Daily Availability Status</label>
             <select
               className="form-control"
               value={form.availability_status}

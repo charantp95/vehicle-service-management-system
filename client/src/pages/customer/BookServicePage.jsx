@@ -74,7 +74,7 @@ export default function BookServicePage() {
       <EmptyState
         icon={Wrench}
         title="Add a vehicle before booking"
-        description="You need at least one vehicle registered in your garage to schedule a bay appointment."
+        description="You need at least one vehicle registered in your garage to schedule a day appointment."
         action={<Link to="/customer/vehicles" className="btn btn-primary">Register Vehicle</Link>}
       />
     );
@@ -122,7 +122,7 @@ export default function BookServicePage() {
           <div>Vehicle: <strong>{confirmedBooking.year} {confirmedBooking.make} {confirmedBooking.model} ({confirmedBooking.license_plate})</strong></div>
           <div>Service: <strong>{confirmedBooking.service_name}</strong></div>
           <div>Schedule: <strong>{String(confirmedBooking.appointment_date).slice(0, 10)} at {confirmedBooking.time_slot}</strong></div>
-          <div>Estimated Base Cost: <strong style={{ color: '#B7FF35' }}>${Number(confirmedBooking.base_price).toFixed(2)}</strong></div>
+          <div>Estimated Base Cost: <strong style={{ color: '#B7FF35' }}>₹{Number(confirmedBooking.base_price).toFixed(2)}</strong></div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
           <Link to="/customer/bookings" className="btn btn-primary">Track Service Progress</Link>
@@ -146,7 +146,7 @@ export default function BookServicePage() {
       <div>
         <h1 style={{ fontSize: 26, fontWeight: 700 }}>Book Vehicle Service</h1>
         <p style={{ color: '#A0A69F', fontSize: 14 }}>
-          Follow the guided workflow to reserve a dedicated bay and master technician.
+          Follow the guided workflow to reserve a dedicated day and master technician.
         </p>
       </div>
 
@@ -255,7 +255,7 @@ export default function BookServicePage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontWeight: 600 }}>{s.name}</span>
                         <span className="font-mono" style={{ color: '#B7FF35', fontWeight: 700 }}>
-                          ${Number(s.base_price).toFixed(0)}
+                          ₹{Number(s.base_price).toFixed(0)}
                         </span>
                       </div>
                       <div style={{ fontSize: 12.5, color: '#A0A69F', marginTop: 6 }}>{s.description}</div>
@@ -291,7 +291,7 @@ export default function BookServicePage() {
               <label className="form-label">Priority Level</label>
               <select className="form-control" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
                 <option value="STANDARD">Standard Scheduled Service</option>
-                <option value="URGENT">Urgent Priority Bay</option>
+                <option value="URGENT">Urgent Priority Day</option>
               </select>
             </div>
 
@@ -334,7 +334,7 @@ export default function BookServicePage() {
                 <Clock size={14} color="#B7FF35" /> Available Workshop Time Slots
               </label>
               {loadingSlots ? (
-                <p style={{ color: '#A0A69F', fontSize: 13 }}>Checking bay availability...</p>
+                <p style={{ color: '#A0A69F', fontSize: 13 }}>Checking day availability...</p>
               ) : (
                 <div className="grid-4" style={{ gap: 10 }}>
                   {slots.map((slot) => {
@@ -362,7 +362,7 @@ export default function BookServicePage() {
                       >
                         {slot.time_slot}
                         <div style={{ fontSize: 11, fontWeight: 400, color: '#A0A69F', marginTop: 2 }}>
-                          {slot.available ? `${3 - slot.booked_count} bays open` : 'Full'}
+                          {slot.available ? `${3 - slot.booked_count} slots open` : 'Full'}
                         </div>
                       </button>
                     );
@@ -397,7 +397,7 @@ export default function BookServicePage() {
               <div>Reported Issue: <span style={{ color: '#A0A69F' }}>{form.problem_description}</span></div>
               <div style={{ paddingTop: 10, borderTop: '1px solid #292F2A', display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700 }}>
                 <span>Estimated Base Package</span>
-                <span className="font-mono" style={{ color: '#B7FF35' }}>${Number(selectedService?.base_price || 0).toFixed(2)}</span>
+                <span className="font-mono" style={{ color: '#B7FF35' }}>₹{Number(selectedService?.base_price || 0).toFixed(2)}</span>
               </div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>

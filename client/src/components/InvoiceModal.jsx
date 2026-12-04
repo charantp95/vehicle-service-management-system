@@ -153,14 +153,14 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
                     <td>Base Service Package — {invoice.service_name}</td>
                     <td className="font-mono">1</td>
                     <td className="font-mono" style={{ textAlign: 'right' }}>
-                      ${Number(invoice.service_charges).toFixed(2)}
+                      ₹{Number(invoice.service_charges).toFixed(2)}
                     </td>
                   </tr>
                   <tr>
                     <td>Technician Labour Charges</td>
                     <td className="font-mono">{invoice.labour_hours || 1} hrs</td>
                     <td className="font-mono" style={{ textAlign: 'right' }}>
-                      ${Number(invoice.labour_charges).toFixed(2)}
+                      ₹{Number(invoice.labour_charges).toFixed(2)}
                     </td>
                   </tr>
                   {invoice.parts_used?.map((p) => (
@@ -172,10 +172,10 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
                         </span>
                       </td>
                       <td className="font-mono">
-                        {p.quantity} x ${Number(p.unit_price).toFixed(2)}
+                        {p.quantity} x ₹{Number(p.unit_price).toFixed(2)}
                       </td>
                       <td className="font-mono" style={{ textAlign: 'right' }}>
-                        ${Number(p.line_total).toFixed(2)}
+                        ₹{Number(p.line_total).toFixed(2)}
                       </td>
                     </tr>
                   ))}
@@ -184,16 +184,16 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
                       <td>OEM Spare Parts &amp; Consumables</td>
                       <td className="font-mono">—</td>
                       <td className="font-mono" style={{ textAlign: 'right' }}>
-                        ${Number(invoice.parts_charges).toFixed(2)}
+                        ₹{Number(invoice.parts_charges).toFixed(2)}
                       </td>
                     </tr>
                   )}
                   {Number(invoice.additional_charges) > 0 && (
                     <tr>
-                      <td>Additional Diagnostic / Bay Charges</td>
+                      <td>Additional Diagnostic / Day Charges</td>
                       <td className="font-mono">1</td>
                       <td className="font-mono" style={{ textAlign: 'right' }}>
-                        ${Number(invoice.additional_charges).toFixed(2)}
+                        ₹{Number(invoice.additional_charges).toFixed(2)}
                       </td>
                     </tr>
                   )}
@@ -220,13 +220,13 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                     <span style={{ color: '#A0A69F' }}>Discount</span>
                     <span className="font-mono" style={{ color: '#85D629' }}>
-                      -${Number(invoice.discount_amount).toFixed(2)}
+                      -₹{Number(invoice.discount_amount).toFixed(2)}
                     </span>
                   </div>
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                   <span style={{ color: '#A0A69F' }}>Tax ({invoice.tax_rate}%)</span>
-                  <span className="font-mono">${Number(invoice.tax_amount).toFixed(2)}</span>
+                  <span className="font-mono">₹{Number(invoice.tax_amount).toFixed(2)}</span>
                 </div>
                 <div
                   style={{
@@ -240,7 +240,7 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
                 >
                   <span>Total Amount</span>
                   <span className="font-mono" style={{ color: '#B7FF35' }}>
-                    ${Number(invoice.total_amount).toFixed(2)}
+                    ₹{Number(invoice.total_amount).toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -279,7 +279,7 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
                 </div>
                 <button className="btn btn-primary" onClick={handlePay} disabled={paying}>
                   <CreditCard size={16} />
-                  {paying ? 'Processing...' : `Pay $${Number(invoice.total_amount).toFixed(2)}`}
+                  {paying ? 'Processing...' : `Pay ₹${Number(invoice.total_amount).toFixed(2)}`}
                 </button>
               </div>
             )}

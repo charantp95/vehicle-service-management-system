@@ -232,7 +232,7 @@ export default function LandingPage() {
             <div style={{ position: 'relative' }}>
               <img
                 src={serviceBayImg}
-                alt="ApexDrive precision diagnostics bay"
+                alt="ApexDrive precision diagnostics workshop"
                 style={{
                   width: '100%',
                   borderRadius: 20,
@@ -252,7 +252,7 @@ export default function LandingPage() {
                 }}
               >
                 <div style={{ fontSize: 11, color: '#B7FF35', fontWeight: 600, textTransform: 'uppercase' }}>
-                  ISO-Certified Precision Bays
+                  ISO-Certified Precision Service Days
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>EV, Hybrid &amp; Performance Specialists</div>
               </div>
@@ -267,7 +267,7 @@ export default function LandingPage() {
               </h2>
               <p style={{ color: '#A0A69F', marginBottom: 20, lineHeight: 1.7 }}>
                 Traditional workshops keep drivers in the dark. ApexDrive fuses OEM-level telemetry
-                diagnostics with real-time bay visibility—letting you monitor every inspection note,
+                diagnostics with real-time day-by-day visibility—letting you monitor every inspection note,
                 part replacement, and technician sign-off directly from your portal.
               </p>
               <div style={{ display: 'grid', gap: 12 }}>
@@ -321,7 +321,7 @@ export default function LandingPage() {
                       <Icon size={20} color="#B7FF35" />
                     </div>
                     <span className="font-mono" style={{ fontSize: 18, fontWeight: 700, color: '#B7FF35' }}>
-                      ${Number(svc.base_price).toFixed(0)}
+                      ₹{Number(svc.base_price).toLocaleString('en-IN')}
                     </span>
                   </div>
                   <h3 style={{ fontSize: 17, fontWeight: 600 }}>{svc.name}</h3>
@@ -417,8 +417,8 @@ export default function LandingPage() {
           <div className="grid-4">
             {[
               { step: '01', title: 'Add Your Vehicle', desc: 'Register your vehicle specs, VIN, and mileage in seconds.' },
-              { step: '02', title: 'Pick Service & Slot', desc: 'Select a category, describe symptoms, and lock a real-time bay slot.' },
-              { step: '03', title: 'Live Bay Progress', desc: 'Track inspection notes, assigned mechanic updates, and parts used.' },
+              { step: '02', title: 'Pick Service & Slot', desc: 'Select a category, describe symptoms, and lock a real-time day slot.' },
+              { step: '03', title: 'Live Day Progress', desc: 'Track inspection notes, assigned mechanic updates, and parts used.' },
               { step: '04', title: 'Digital Invoice & Drive', desc: 'Review itemized billing, pay securely online, and download receipts.' }
             ].map((s) => (
               <div key={s.step} className="card">

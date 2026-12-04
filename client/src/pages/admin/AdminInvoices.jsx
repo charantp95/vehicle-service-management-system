@@ -115,9 +115,9 @@ export default function AdminInvoices() {
                     <div style={{ fontSize: 12, color: '#A0A69F' }}>{inv.year} {inv.make} {inv.model}</div>
                   </td>
                   <td style={{ fontSize: 12, color: '#A0A69F' }}>
-                    Svc ${Number(inv.service_charges).toFixed(0)} + Lab ${Number(inv.labour_charges).toFixed(0)} + Parts ${Number(inv.parts_charges).toFixed(0)}
+                    Svc ₹{Number(inv.service_charges).toFixed(0)} + Lab ₹{Number(inv.labour_charges).toFixed(0)} + Parts ₹{Number(inv.parts_charges).toFixed(0)}
                   </td>
-                  <td className="font-mono" style={{ fontWeight: 700 }}>${Number(inv.total_amount).toFixed(2)}</td>
+                  <td className="font-mono" style={{ fontWeight: 700 }}>₹{Number(inv.total_amount).toFixed(2)}</td>
                   <td><StatusBadge status={inv.payment_status} /></td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: 6 }}>
@@ -172,7 +172,7 @@ export default function AdminInvoices() {
                     <td className="font-mono">{p.invoice_number}</td>
                     <td>{p.customer_name}</td>
                     <td>{p.payment_method}</td>
-                    <td className="font-mono" style={{ color: '#B7FF35' }}>${Number(p.amount).toFixed(2)}</td>
+                    <td className="font-mono" style={{ color: '#B7FF35' }}>₹{Number(p.amount).toFixed(2)}</td>
                     <td style={{ color: '#A0A69F' }}>{String(p.paid_at).slice(0, 10)}</td>
                     <td><StatusBadge status={p.status} /></td>
                   </tr>
@@ -196,11 +196,11 @@ export default function AdminInvoices() {
           </div>
           <div className="grid-3" style={{ gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Additional ($)</label>
+              <label className="form-label">Additional (₹)</label>
               <input type="number" step="0.01" className="form-control" value={createForm.additional_charges} onChange={(e) => setCreateForm({ ...createForm, additional_charges: e.target.value })} />
             </div>
             <div className="form-group">
-              <label className="form-label">Discount ($)</label>
+              <label className="form-label">Discount (₹)</label>
               <input type="number" step="0.01" className="form-control" value={createForm.discount_amount} onChange={(e) => setCreateForm({ ...createForm, discount_amount: e.target.value })} />
             </div>
             <div className="form-group">
@@ -220,25 +220,25 @@ export default function AdminInvoices() {
         <form onSubmit={handleUpdateInvoice} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="grid-3" style={{ gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Service ($)</label>
+              <label className="form-label">Service (₹)</label>
               <input type="number" step="0.01" className="form-control" value={editForm.service_charges} onChange={(e) => setEditForm({ ...editForm, service_charges: e.target.value })} />
             </div>
             <div className="form-group">
-              <label className="form-label">Labour ($)</label>
+              <label className="form-label">Labour (₹)</label>
               <input type="number" step="0.01" className="form-control" value={editForm.labour_charges} onChange={(e) => setEditForm({ ...editForm, labour_charges: e.target.value })} />
             </div>
             <div className="form-group">
-              <label className="form-label">Parts ($)</label>
+              <label className="form-label">Parts (₹)</label>
               <input type="number" step="0.01" className="form-control" value={editForm.parts_charges} onChange={(e) => setEditForm({ ...editForm, parts_charges: e.target.value })} />
             </div>
           </div>
           <div className="grid-3" style={{ gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Additional ($)</label>
+              <label className="form-label">Additional (₹)</label>
               <input type="number" step="0.01" className="form-control" value={editForm.additional_charges} onChange={(e) => setEditForm({ ...editForm, additional_charges: e.target.value })} />
             </div>
             <div className="form-group">
-              <label className="form-label">Discount ($)</label>
+              <label className="form-label">Discount (₹)</label>
               <input type="number" step="0.01" className="form-control" value={editForm.discount_amount} onChange={(e) => setEditForm({ ...editForm, discount_amount: e.target.value })} />
             </div>
             <div className="form-group">

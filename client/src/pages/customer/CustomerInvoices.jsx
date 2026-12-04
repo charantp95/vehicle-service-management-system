@@ -66,7 +66,7 @@ export default function CustomerInvoices() {
                   <td className="font-mono">{inv.booking_ref}</td>
                   <td>{inv.year} {inv.make} {inv.model}</td>
                   <td>{inv.service_name}</td>
-                  <td className="font-mono" style={{ fontWeight: 600 }}>${Number(inv.total_amount).toFixed(2)}</td>
+                  <td className="font-mono" style={{ fontWeight: 600 }}>₹{Number(inv.total_amount).toFixed(2)}</td>
                   <td><StatusBadge status={inv.payment_status} /></td>
                   <td style={{ textAlign: 'right' }}>
                     <button className="btn btn-secondary btn-sm" onClick={() => setSelectedInvoiceId(inv.id)}>
@@ -103,7 +103,7 @@ export default function CustomerInvoices() {
                     <td className="font-mono" style={{ fontSize: 12.5 }}>{p.transaction_ref}</td>
                     <td className="font-mono">{p.invoice_number}</td>
                     <td>{p.payment_method}</td>
-                    <td className="font-mono" style={{ color: '#B7FF35' }}>${Number(p.amount).toFixed(2)}</td>
+                    <td className="font-mono" style={{ color: '#B7FF35' }}>₹{Number(p.amount).toFixed(2)}</td>
                     <td style={{ color: '#A0A69F' }}>{String(p.paid_at).slice(0, 10)}</td>
                     <td><StatusBadge status={p.status} /></td>
                   </tr>

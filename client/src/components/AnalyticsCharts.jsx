@@ -38,7 +38,7 @@ export function RevenueBarChart({ data = [] }) {
               }}
             >
               <span className="font-mono" style={{ fontSize: 11.5, color: '#B7FF35' }}>
-                ${val.toLocaleString()}
+                ₹{val.toLocaleString('en-IN')}
               </span>
               <div
                 style={{
@@ -83,7 +83,7 @@ export function BreakdownBars({ items = [], labelKey = 'name', valueKey = 'count
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
               <span style={{ color: '#FFFFFF', fontWeight: 500 }}>{item[labelKey]}</span>
               <span className="font-mono" style={{ color: '#A0A69F' }}>
-                {suffix === '$' ? `$${val.toLocaleString()}` : `${val}${suffix}`}
+                {suffix === '$' || suffix === '₹' ? `₹${val.toLocaleString('en-IN')}` : `${val}${suffix}`}
               </span>
             </div>
             <div
