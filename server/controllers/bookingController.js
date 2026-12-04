@@ -145,7 +145,25 @@ const createBooking = asyncHandler(async (req, res) => {
   if (!categories.length) throw new ApiError(404, 'Service category not found.');
 
   const bookingRef = generateBookingRef();
-  const initialStatus = mechanic_id && req.user.role === 'ADMIN' ? 'Confirmed' : 'Pending';
+
+  // Auto-assign least-loaded available mechanic if not explicitly provided
+  let assignedMechanicId = mechanic_id && req.user.role === 'ADMIN' ? Number(mechanic_id) : null;
+  if (!assignedMechanicId) {
+    const availMechs = await query(
+      `SELECT m.id,
+              (SELECT COUNT(*) FROM bookings b WHERE b.mechanic_id = m.id AND b.status NOT IN ('Completed', 'Cancelled')) AS open_count
+       FROM mechanics m
+       JOIN users u ON u.id = m.user_id
+       WHERE u.is_active = 1
+       ORDER BY (m.availability_status = 'AVAILABLE') DESC, open_count ASC, m.id ASC
+       LIMIT 1`
+    );
+    if (availMechs.length) {
+      assignedMechanicId = availMechs[0].id;
+    }
+  }
+
+  const initialStatus = assignedMechanicId ? 'Confirmed' : 'Pending';
 
   const result = await query(
     `INSERT INTO bookings (booking_ref, customer_id, vehicle_id, service_category_id, mechanic_id, appointment_date, time_slot, problem_description, priority, status, estimated_cost)
@@ -155,7 +173,7 @@ const createBooking = asyncHandler(async (req, res) => {
       targetCustomerId,
       Number(vehicle_id),
       Number(service_category_id),
-      mechanic_id && req.user.role === 'ADMIN' ? Number(mechanic_id) : null,
+      assignedMechanicId,
       appointment_date,
       time_slot,
       problem_description.trim(),

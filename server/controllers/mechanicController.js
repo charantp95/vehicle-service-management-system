@@ -121,7 +121,7 @@ const getMechanicDashboard = asyncHandler(async (req, res) => {
   const [stats] = await query(
     `SELECT
        COUNT(*) AS total_assigned,
-       SUM(CASE WHEN status IN ('Confirmed', 'Inspection', 'In Progress', 'Quality Check') THEN 1 ELSE 0 END) AS active_jobs,
+       SUM(CASE WHEN status NOT IN ('Completed', 'Cancelled') THEN 1 ELSE 0 END) AS active_jobs,
        SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) AS completed_jobs,
        SUM(CASE WHEN appointment_date = CURDATE() AND status != 'Cancelled' THEN 1 ELSE 0 END) AS today_jobs
      FROM bookings WHERE mechanic_id = ?`,
@@ -166,6 +166,20 @@ const getMechanicDashboard = asyncHandler(async (req, res) => {
     }
   }
 
+  const unassignedJobs = await query(
+    `SELECT b.*,
+            v.make, v.model, v.year, v.license_plate, v.fuel_type, v.mileage,
+            sc.name AS service_name, sc.base_price,
+            cu.name AS customer_name, cu.phone AS customer_phone, cu.email AS customer_email
+     FROM bookings b
+     JOIN vehicles v ON v.id = b.vehicle_id
+     JOIN service_categories sc ON sc.id = b.service_category_id
+     JOIN customers c ON c.id = b.customer_id
+     JOIN users cu ON cu.id = c.user_id
+     WHERE b.mechanic_id IS NULL AND b.status NOT IN ('Completed', 'Cancelled')
+     ORDER BY b.appointment_date ASC`
+  );
+
   res.json({
     success: true,
     data: {
@@ -177,9 +191,26 @@ const getMechanicDashboard = asyncHandler(async (req, res) => {
         avg_rating: ratingRow.avg_rating || 5.0,
         review_count: ratingRow.review_count || 0
       },
-      jobs
+      jobs,
+      unassignedJobs
     }
   });
+});
+
+const claimUnassignedJob = asyncHandler(async (req, res) => {
+  const { bookingId } = req.params;
+  const mechanicId = req.user.mechanic_id;
+  if (!mechanicId) throw new ApiError(400, 'Mechanic profile not found.');
+
+  const rows = await query('SELECT id, mechanic_id, status FROM bookings WHERE id = ?', [bookingId]);
+  if (!rows.length) throw new ApiError(404, 'Booking not found.');
+  if (rows[0].mechanic_id && rows[0].mechanic_id !== mechanicId) {
+    throw new ApiError(409, 'This booking is already assigned to another mechanic.');
+  }
+
+  const nextStatus = rows[0].status === 'Pending' ? 'Confirmed' : rows[0].status;
+  await query('UPDATE bookings SET mechanic_id = ?, status = ? WHERE id = ?', [mechanicId, nextStatus, bookingId]);
+  res.json({ success: true, message: 'Job claimed and added to your active queue.' });
 });
 
 // Mechanic saves inspection notes, repair details, spare parts used, labour charges, and updates status
@@ -359,5 +390,6 @@ module.exports = {
   updateMechanic,
   deleteMechanic,
   getMechanicDashboard,
+  claimUnassignedJob,
   saveJobWorklog
 };

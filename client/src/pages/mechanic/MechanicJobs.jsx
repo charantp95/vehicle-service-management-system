@@ -10,6 +10,7 @@ import { Modal } from '../../components/Modal';
 export default function MechanicJobs({ mode = 'active' }) {
   const { globalSearch } = useOutletContext() || { globalSearch: '' };
   const [jobs, setJobs] = useState([]);
+  const [unassignedJobs, setUnassignedJobs] = useState([]);
   const [partsCatalog, setPartsCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -33,6 +34,7 @@ export default function MechanicJobs({ mode = 'active' }) {
     Promise.all([api.get('/mechanics/dashboard'), api.get('/parts')])
       .then(([dashRes, partRes]) => {
         setJobs(dashRes.data.data.jobs || []);
+        setUnassignedJobs(dashRes.data.data.unassignedJobs || []);
         setPartsCatalog(partRes.data.data || []);
       })
       .catch((err) => showToast(err.message, 'error'))
@@ -81,6 +83,16 @@ export default function MechanicJobs({ mode = 'active' }) {
       ...w,
       parts_used: w.parts_used.filter((_, i) => i !== index)
     }));
+  };
+
+  const handleClaim = async (bookingId) => {
+    try {
+      const { data } = await api.post(`/mechanics/jobs/${bookingId}/claim`);
+      showToast(data.message);
+      fetchData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   };
 
   const handleSaveWorklog = async (overrideStatus) => {
@@ -134,6 +146,45 @@ export default function MechanicJobs({ mode = 'active' }) {
             : 'Inspect reported problems, log spare parts & labour, and advance job status.'}
         </p>
       </div>
+
+      {mode === 'active' && unassignedJobs.length > 0 && (
+        <div className="card" style={{ borderColor: 'rgba(232, 149, 72, 0.35)' }}>
+          <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12, color: '#E89548' }}>
+            Unassigned Open Requests ({unassignedJobs.length})
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {unassignedJobs.map((uj) => (
+              <div
+                key={uj.id}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                  padding: 12,
+                  borderRadius: 10,
+                  background: '#111512',
+                  border: '1px solid #292F2A'
+                }}
+              >
+                <div>
+                  <span className="font-mono" style={{ color: '#B7FF35', fontWeight: 600 }}>{uj.booking_ref}</span>
+                  <span style={{ marginLeft: 10, fontWeight: 600 }}>
+                    {uj.year} {uj.make} {uj.model} ({uj.license_plate})
+                  </span>
+                  <div style={{ fontSize: 12.5, color: '#A0A69F', marginTop: 2 }}>
+                    {uj.service_name} &bull; Owner: {uj.customer_name} &bull; {String(uj.appointment_date).slice(0, 10)} {uj.time_slot}
+                  </div>
+                </div>
+                <button className="btn btn-primary btn-sm" onClick={() => handleClaim(uj.id)}>
+                  Claim Job
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <EmptyState
