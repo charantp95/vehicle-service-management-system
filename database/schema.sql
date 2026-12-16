@@ -204,7 +204,8 @@ CREATE TABLE IF NOT EXISTS payments (
   invoice_id INT NOT NULL,
   customer_id INT NOT NULL,
   amount DECIMAL(10, 2) NOT NULL,
-  payment_method ENUM('CARD', 'UPI', 'BANK_TRANSFER', 'CASH', 'WALLET') NOT NULL DEFAULT 'CARD',
+  payment_method ENUM('CARD', 'UPI', 'BANK_TRANSFER', 'CASH', 'CASH_ON_SERVICE', 'WALLET') NOT NULL DEFAULT 'CARD',
+  payer_upi_id VARCHAR(140) DEFAULT NULL,
   transaction_ref VARCHAR(80) NOT NULL UNIQUE,
   status ENUM('PENDING', 'SUCCESS', 'FAILED', 'REFUNDED') NOT NULL DEFAULT 'SUCCESS',
   paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -212,6 +213,16 @@ CREATE TABLE IF NOT EXISTS payments (
   CONSTRAINT fk_payments_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
   INDEX idx_payments_invoice (invoice_id),
   INDEX idx_payments_status (status)
+) ENGINE=InnoDB;
+
+-- Receiver Payment Settings (UPI QR Photo, UPI ID & Photo, Cash on Service Note)
+CREATE TABLE IF NOT EXISTS payment_settings (
+  id INT PRIMARY KEY DEFAULT 1,
+  upi_id VARCHAR(140) DEFAULT NULL,
+  upi_qr_image LONGTEXT DEFAULT NULL,
+  upi_id_image LONGTEXT DEFAULT NULL,
+  cash_on_service_note VARCHAR(255) NOT NULL DEFAULT 'Pay directly at the service center on the day of your service.',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 -- 11. REVIEWS

@@ -1,32 +1,47 @@
 import { useEffect, useState } from 'react';
-import { Printer, CreditCard, X } from 'lucide-react';
+import { Banknote, Check, Copy, CreditCard, HelpCircle, Printer, QrCode, Smartphone, X } from 'lucide-react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import StatusBadge from './StatusBadge';
 
 export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = true }) {
   const [invoice, setInvoice] = useState(null);
+  const [paySettings, setPaySettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('CARD');
+  const [paymentMethod, setPaymentMethod] = useState('CASH_ON_SERVICE');
+  const [upiSubOption, setUpiSubOption] = useState('QR');
+  const [payerUpiId, setPayerUpiId] = useState('');
+  const [txRef, setTxRef] = useState('');
+  const [copied, setCopied] = useState(false);
   const { showToast } = useToast();
 
   useEffect(() => {
     if (!invoiceId) return;
     setLoading(true);
-    api
-      .get(`/invoices/${invoiceId}`)
-      .then((res) => setInvoice(res.data.data))
+    Promise.all([api.get(`/invoices/${invoiceId}`), api.get('/payments/settings')])
+      .then(([invRes, setRes]) => {
+        setInvoice(invRes.data.data);
+        setPaySettings(setRes.data.data);
+      })
       .catch((err) => showToast(err.message, 'error'))
       .finally(() => setLoading(false));
   }, [invoiceId, showToast]);
+
+  const handleCopyUpi = () => {
+    if (!paySettings?.upi_id) return;
+    navigator.clipboard.writeText(paySettings.upi_id);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handlePay = async () => {
     setPaying(true);
     try {
       const { data } = await api.post('/payments', {
         invoice_id: invoice.id,
-        payment_method: paymentMethod
+        payment_method: paymentMethod,
+        ...(paymentMethod === 'UPI' ? { payer_upi_id: payerUpiId, transaction_ref: txRef || undefined } : {})
       });
       showToast(data.message);
       const refreshed = await api.get(`/invoices/${invoice.id}`);
@@ -40,6 +55,10 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
   };
 
   if (!invoiceId) return null;
+
+  const hasPendingCash = invoice?.payments?.some(
+    (p) => p.payment_method === 'CASH_ON_SERVICE' && p.status === 'PENDING'
+  );
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -246,41 +265,231 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
               </div>
             </div>
 
-            {/* Payment Action */}
+            {/* Payment Options Section */}
             {allowPay && invoice.payment_status !== 'PAID' && (
               <div
                 className="no-print"
                 style={{
                   display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                  padding: 16,
-                  borderRadius: 12,
-                  background: 'rgba(183, 255, 53, 0.06)',
+                  flexDirection: 'column',
+                  gap: 14,
+                  padding: 18,
+                  borderRadius: 14,
+                  background: 'rgba(183, 255, 53, 0.05)',
                   border: '1px solid rgba(183, 255, 53, 0.25)'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: 13, fontWeight: 500 }}>Method:</span>
-                  <select
-                    className="form-control"
-                    style={{ width: 165 }}
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
+                <div style={{ fontSize: 14, fontWeight: 600 }}>Choose Payment Method</div>
+
+                {/* Method Selector Cards */}
+                <div className="grid-2" style={{ gap: 10 }}>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('CASH_ON_SERVICE')}
+                    style={{
+                      textAlign: 'left',
+                      padding: 12,
+                      borderRadius: 10,
+                      border: paymentMethod === 'CASH_ON_SERVICE' ? '1.5px solid #B7FF35' : '1px solid #292F2A',
+                      background: paymentMethod === 'CASH_ON_SERVICE' ? 'rgba(183, 255, 53, 0.1)' : '#111512',
+                      color: '#fff',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10
+                    }}
                   >
-                    <option value="CARD">Credit / Debit Card</option>
-                    <option value="UPI">UPI Instant</option>
-                    <option value="BANK_TRANSFER">Bank Transfer</option>
-                    <option value="WALLET">Digital Wallet</option>
-                    <option value="CASH">Workshop Cash</option>
-                  </select>
+                    <Banknote size={18} color="#B7FF35" />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: 13.5 }}>Cash on Service Center</div>
+                      <div style={{ fontSize: 11.5, color: '#A0A69F' }}>Pay in person on your service day</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('UPI')}
+                    style={{
+                      textAlign: 'left',
+                      padding: 12,
+                      borderRadius: 10,
+                      border: paymentMethod === 'UPI' ? '1.5px solid #B7FF35' : '1px solid #292F2A',
+                      background: paymentMethod === 'UPI' ? 'rgba(183, 255, 53, 0.1)' : '#111512',
+                      color: '#fff',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10
+                    }}
+                  >
+                    <Smartphone size={18} color="#B7FF35" />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: 13.5 }}>UPI Payment</div>
+                      <div style={{ fontSize: 11.5, color: '#A0A69F' }}>UPI QR Code Photo or UPI ID</div>
+                    </div>
+                  </button>
                 </div>
-                <button className="btn btn-primary" onClick={handlePay} disabled={paying}>
-                  <CreditCard size={16} />
-                  {paying ? 'Processing...' : `Pay ₹${Number(invoice.total_amount).toFixed(2)}`}
-                </button>
+
+                {/* Secondary Methods */}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {[
+                    { id: 'CARD', label: 'Card' },
+                    { id: 'BANK_TRANSFER', label: 'Bank Transfer' }
+                  ].map((m) => (
+                    <button
+                      type="button"
+                      key={m.id}
+                      onClick={() => setPaymentMethod(m.id)}
+                      className={`btn btn-sm ${paymentMethod === m.id ? 'btn-primary' : 'btn-secondary'}`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Cash on Service Center Help Box */}
+                {paymentMethod === 'CASH_ON_SERVICE' && (
+                  <div
+                    style={{
+                      padding: 14,
+                      borderRadius: 10,
+                      background: '#111512',
+                      border: '1px solid #292F2A',
+                      display: 'flex',
+                      gap: 10,
+                      alignItems: 'flex-start'
+                    }}
+                  >
+                    <HelpCircle size={18} color="#E89548" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <div style={{ fontSize: 13, color: '#A0A69F', lineHeight: 1.5 }}>
+                      <strong style={{ color: '#fff' }}>Cash on Service Center (Pay on Service Day):</strong>{' '}
+                      {paySettings?.cash_on_service_note ||
+                        'Pay directly in cash at the service center on the day of your service.'}
+                      {hasPendingCash && (
+                        <div style={{ color: '#B7FF35', marginTop: 6, fontWeight: 600 }}>
+                          Cash on Service Center is already requested and awaiting workshop confirmation.
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* UPI Section with Two Options: UPI QR Code Photo & UPI ID Photo */}
+                {paymentMethod === 'UPI' && (
+                  <div
+                    style={{
+                      padding: 14,
+                      borderRadius: 12,
+                      background: '#111512',
+                      border: '1px solid #292F2A',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 14
+                    }}
+                  >
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${upiSubOption === 'QR' ? 'btn-primary' : 'btn-secondary'}`}
+                        onClick={() => setUpiSubOption('QR')}
+                      >
+                        <QrCode size={14} /> UPI QR Code Photo
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${upiSubOption === 'ID' ? 'btn-primary' : 'btn-secondary'}`}
+                        onClick={() => setUpiSubOption('ID')}
+                      >
+                        <Smartphone size={14} /> UPI ID &amp; Photo
+                      </button>
+                    </div>
+
+                    {upiSubOption === 'QR' ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 10 }}>
+                        {paySettings?.upi_qr_image ? (
+                          <img
+                            src={paySettings.upi_qr_image}
+                            alt="Receiver UPI QR Code"
+                            style={{ maxWidth: 220, maxHeight: 220, borderRadius: 12, border: '1px solid #292F2A', background: '#fff', padding: 6 }}
+                          />
+                        ) : (
+                          <div style={{ fontSize: 13, color: '#A0A69F', textAlign: 'center', padding: 16 }}>
+                            UPI QR Code photo has not been uploaded by the service center yet.
+                          </div>
+                        )}
+                        {paySettings?.upi_id && (
+                          <div className="font-mono" style={{ fontSize: 12.5, color: '#B7FF35' }}>
+                            UPI ID: {paySettings.upi_id}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: 10, borderRadius: 8, background: '#171C18', border: '1px solid #292F2A' }}>
+                          <div>
+                            <div style={{ fontSize: 11, color: '#A0A69F' }}>Receiver UPI ID</div>
+                            <div className="font-mono" style={{ fontSize: 14, color: '#B7FF35', fontWeight: 600 }}>
+                              {paySettings?.upi_id || 'Not configured yet'}
+                            </div>
+                          </div>
+                          {paySettings?.upi_id && (
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopyUpi}>
+                              {copied ? <Check size={14} color="#B7FF35" /> : <Copy size={14} />}
+                              {copied ? 'Copied' : 'Copy UPI ID'}
+                            </button>
+                          )}
+                        </div>
+
+                        {paySettings?.upi_id_image && (
+                          <div style={{ textAlign: 'center' }}>
+                            <div style={{ fontSize: 11.5, color: '#A0A69F', marginBottom: 6 }}>Receiver UPI ID Photo</div>
+                            <img
+                              src={paySettings.upi_id_image}
+                              alt="Receiver UPI ID"
+                              style={{ maxWidth: 260, maxHeight: 190, borderRadius: 10, border: '1px solid #292F2A' }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="grid-2" style={{ gap: 10 }}>
+                      <div className="form-group">
+                        <label className="form-label">Your UPI ID (Optional)</label>
+                        <input
+                          className="form-control"
+                          placeholder="yourname@okaxis"
+                          value={payerUpiId}
+                          onChange={(e) => setPayerUpiId(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">UPI Transaction / UTR Ref (Optional)</label>
+                        <input
+                          className="form-control"
+                          placeholder="e.g. 435112987654"
+                          value={txRef}
+                          onChange={(e) => setTxRef(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    className="btn btn-primary"
+                    onClick={handlePay}
+                    disabled={paying || (paymentMethod === 'CASH_ON_SERVICE' && hasPendingCash)}
+                  >
+                    <CreditCard size={16} />
+                    {paying
+                      ? 'Processing...'
+                      : paymentMethod === 'CASH_ON_SERVICE'
+                        ? `Confirm Cash on Service Center (₹${Number(invoice.total_amount).toFixed(2)})`
+                        : `Pay ₹${Number(invoice.total_amount).toFixed(2)}`}
+                  </button>
+                </div>
               </div>
             )}
           </div>

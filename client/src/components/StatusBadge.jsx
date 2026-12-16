@@ -16,6 +16,7 @@ const STATUS_CLASS_MAP = {
   URGENT: 'badge-orange',
   STANDARD: 'badge-muted',
   SUCCESS: 'badge-green',
+  PENDING: 'badge-orange',
   FAILED: 'badge-red'
 };
 
