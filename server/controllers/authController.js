@@ -97,7 +97,7 @@ const getMe = asyncHandler(async (req, res) => {
   const [user] = await query(
     `SELECT u.id, u.name, u.email, u.role, u.phone, u.avatar_url, u.created_at,
             c.id AS customer_id, c.address, c.city, c.state, c.postal_code, c.emergency_contact, c.loyalty_points,
-            m.id AS mechanic_id, m.specialization, m.experience_years, m.certification, m.hourly_rate, m.availability_status, m.bio
+            m.id AS mechanic_id, m.specialization, m.experience_years, m.certification, m.hourly_rate, m.availability_status, m.bio, m.upi_id, m.upi_address, m.upi_qr_image
      FROM users u
      LEFT JOIN customers c ON c.user_id = u.id
      LEFT JOIN mechanics m ON m.user_id = u.id
@@ -110,7 +110,7 @@ const getMe = asyncHandler(async (req, res) => {
 
 const updateProfile = asyncHandler(async (req, res) => {
   const userId = req.user.id;
-  const { name, phone, address, city, state, postal_code, emergency_contact, specialization, bio, availability_status } = req.body;
+  const { name, phone, address, city, state, postal_code, emergency_contact, specialization, bio, availability_status, upi_id, upi_address, upi_qr_image } = req.body;
 
   await withTransaction(async (conn) => {
     if (name !== undefined || phone !== undefined) {
@@ -138,9 +138,20 @@ const updateProfile = asyncHandler(async (req, res) => {
         `UPDATE mechanics
          SET specialization = COALESCE(?, specialization),
              bio = COALESCE(?, bio),
-             availability_status = COALESCE(?, availability_status)
+             availability_status = COALESCE(?, availability_status),
+             upi_id = COALESCE(?, upi_id),
+             upi_address = COALESCE(?, upi_address),
+             upi_qr_image = COALESCE(?, upi_qr_image)
          WHERE user_id = ?`,
-        [specialization ?? null, bio ?? null, availability_status ?? null, userId]
+        [
+          specialization ?? null,
+          bio ?? null,
+          availability_status ?? null,
+          upi_id !== undefined ? (upi_id || null) : null,
+          upi_address !== undefined ? (upi_address || null) : null,
+          upi_qr_image !== undefined ? (upi_qr_image || null) : null,
+          userId
+        ]
       );
     }
   });
@@ -148,7 +159,7 @@ const updateProfile = asyncHandler(async (req, res) => {
   const [updated] = await query(
     `SELECT u.id, u.name, u.email, u.role, u.phone,
             c.id AS customer_id, c.address, c.city, c.state, c.postal_code, c.emergency_contact, c.loyalty_points,
-            m.id AS mechanic_id, m.specialization, m.experience_years, m.certification, m.hourly_rate, m.availability_status, m.bio
+            m.id AS mechanic_id, m.specialization, m.experience_years, m.certification, m.hourly_rate, m.availability_status, m.bio, m.upi_id, m.upi_address, m.upi_qr_image
      FROM users u
      LEFT JOIN customers c ON c.user_id = u.id
      LEFT JOIN mechanics m ON m.user_id = u.id

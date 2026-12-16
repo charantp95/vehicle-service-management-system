@@ -183,13 +183,27 @@ const createBooking = asyncHandler(async (req, res) => {
     ]
   );
 
+  // Auto-generate initial invoice so customer can pay immediately at checkout
+  const serviceCharge = Number(categories[0].base_price);
+  const totals = calculateInvoiceTotals({ serviceCharges: serviceCharge, labourCharges: 0, partsCharges: 0 });
+  const invNum = generateInvoiceNumber();
+  const invRes = await query(
+    `INSERT INTO invoices (invoice_number, booking_id, customer_id, service_charges, labour_charges, parts_charges, tax_rate, tax_amount, total_amount, payment_status, due_date)
+     VALUES (?, ?, ?, ?, 0, 0, 8.50, ?, ?, 'UNPAID', DATE_ADD(CURDATE(), INTERVAL 14 DAY))`,
+    [invNum, result.insertId, targetCustomerId, serviceCharge, totals.taxAmount, totals.totalAmount]
+  );
+
   const [created] = await query(
-    `SELECT b.*, v.make, v.model, v.year, v.license_plate, sc.name AS service_name, sc.base_price
+    `SELECT b.*, v.make, v.model, v.year, v.license_plate, sc.name AS service_name, sc.base_price,
+            mu.name AS mechanic_name, m.upi_id AS mechanic_upi_id, m.upi_address AS mechanic_upi_address, m.upi_qr_image AS mechanic_upi_qr_image,
+            ? AS invoice_id, ? AS invoice_number, ? AS invoice_total
      FROM bookings b
      JOIN vehicles v ON v.id = b.vehicle_id
      JOIN service_categories sc ON sc.id = b.service_category_id
+     LEFT JOIN mechanics m ON m.id = b.mechanic_id
+     LEFT JOIN users mu ON mu.id = m.user_id
      WHERE b.id = ?`,
-    [result.insertId]
+    [invRes.insertId, invNum, totals.totalAmount, result.insertId]
   );
 
   res.status(201).json({

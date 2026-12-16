@@ -358,9 +358,16 @@ const saveJobWorklog = asyncHandler(async (req, res) => {
           discountAmount: inv.discount_amount,
           taxRate: inv.tax_rate
         });
+        const [paidRows] = await conn.execute(
+          `SELECT COALESCE(SUM(amount), 0) AS paid_sum FROM payments WHERE invoice_id = ? AND status = 'SUCCESS'`,
+          [inv.id]
+        );
+        const alreadyPaid = Number(paidRows[0].paid_sum || 0);
+        const nextPayStatus =
+          alreadyPaid >= recalc.totalAmount - 0.01 ? 'PAID' : alreadyPaid > 0 ? 'PARTIAL' : 'UNPAID';
         await conn.execute(
-          `UPDATE invoices SET service_charges = ?, labour_charges = ?, parts_charges = ?, tax_amount = ?, total_amount = ? WHERE id = ?`,
-          [serviceCharges, labourCost, partsTotal, recalc.taxAmount, recalc.totalAmount, inv.id]
+          `UPDATE invoices SET service_charges = ?, labour_charges = ?, parts_charges = ?, tax_amount = ?, total_amount = ?, payment_status = ? WHERE id = ?`,
+          [serviceCharges, labourCost, partsTotal, recalc.taxAmount, recalc.totalAmount, nextPayStatus, inv.id]
         );
       } else {
         await conn.execute(
