@@ -16,6 +16,7 @@ import {
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { LoadingState, EmptyState } from '../../components/EmptyState';
+import { DEFAULT_UPI_ADDRESS, DEFAULT_UPI_ID, DEFAULT_UPI_QR } from '../../utils/defaultPayment';
 
 export default function BookServicePage() {
   const [vehicles, setVehicles] = useState([]);
@@ -90,9 +91,9 @@ export default function BookServicePage() {
     }
   };
 
-  const activeUpiId = createdBooking?.mechanic_upi_id || paySettings?.upi_id || '';
-  const activeUpiAddress = createdBooking?.mechanic_upi_address || 'ApexDrive Service Center';
-  const activeQrImage = createdBooking?.mechanic_upi_qr_image || paySettings?.upi_qr_image || null;
+  const activeUpiId = createdBooking?.mechanic_upi_id || paySettings?.upi_id || DEFAULT_UPI_ID;
+  const activeUpiAddress = createdBooking?.mechanic_upi_address || DEFAULT_UPI_ADDRESS;
+  const activeQrImage = createdBooking?.mechanic_upi_qr_image || paySettings?.upi_qr_image || DEFAULT_UPI_QR;
   const activeIdImage = paySettings?.upi_id_image || null;
 
   const handleCopyUpi = () => {

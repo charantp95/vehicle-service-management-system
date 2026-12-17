@@ -1,0 +1,10 @@
+{
+  "name": "ApexDrive — Vehicle Service Management",
+  "short_name": "ApexDrive",
+  "description": "Premium Vehicle Service Management System for Customers, Mechanics, and Admins.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090B0A",
+  "theme_color": "#B7FF35",
+  "orientation": "portrait-primary"
+}

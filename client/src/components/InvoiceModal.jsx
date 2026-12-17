@@ -3,6 +3,7 @@ import { Banknote, Check, Copy, CreditCard, HelpCircle, Printer, QrCode, Smartph
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import StatusBadge from './StatusBadge';
+import { DEFAULT_UPI_ADDRESS, DEFAULT_UPI_ID, DEFAULT_UPI_QR } from '../utils/defaultPayment';
 
 export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = true }) {
   const [invoice, setInvoice] = useState(null);
@@ -28,9 +29,11 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
       .finally(() => setLoading(false));
   }, [invoiceId, showToast]);
 
+  const activeUpiId = paySettings?.upi_id || DEFAULT_UPI_ID;
+  const activeQrImage = paySettings?.upi_qr_image || DEFAULT_UPI_QR;
+
   const handleCopyUpi = () => {
-    if (!paySettings?.upi_id) return;
-    navigator.clipboard.writeText(paySettings.upi_id);
+    navigator.clipboard.writeText(activeUpiId);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -406,38 +409,28 @@ export default function InvoiceModal({ invoiceId, onClose, onPaid, allowPay = tr
 
                     {upiSubOption === 'QR' ? (
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 10 }}>
-                        {paySettings?.upi_qr_image ? (
-                          <img
-                            src={paySettings.upi_qr_image}
-                            alt="Receiver UPI QR Code"
-                            style={{ maxWidth: 220, maxHeight: 220, borderRadius: 12, border: '1px solid #292F2A', background: '#fff', padding: 6 }}
-                          />
-                        ) : (
-                          <div style={{ fontSize: 13, color: '#A0A69F', textAlign: 'center', padding: 16 }}>
-                            UPI QR Code photo has not been uploaded by the service center yet.
-                          </div>
-                        )}
-                        {paySettings?.upi_id && (
-                          <div className="font-mono" style={{ fontSize: 12.5, color: '#B7FF35' }}>
-                            UPI ID: {paySettings.upi_id}
-                          </div>
-                        )}
+                        <img
+                          src={activeQrImage}
+                          alt="Receiver UPI QR Code"
+                          style={{ maxWidth: 220, maxHeight: 220, borderRadius: 12, border: '1px solid #292F2A', background: '#fff', padding: 6 }}
+                        />
+                        <div className="font-mono" style={{ fontSize: 12.5, color: '#B7FF35' }}>
+                          {DEFAULT_UPI_ADDRESS} &bull; {activeUpiId}
+                        </div>
                       </div>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: 10, borderRadius: 8, background: '#171C18', border: '1px solid #292F2A' }}>
                           <div>
-                            <div style={{ fontSize: 11, color: '#A0A69F' }}>Receiver UPI ID</div>
+                            <div style={{ fontSize: 11, color: '#A0A69F' }}>{DEFAULT_UPI_ADDRESS} — Receiver UPI ID</div>
                             <div className="font-mono" style={{ fontSize: 14, color: '#B7FF35', fontWeight: 600 }}>
-                              {paySettings?.upi_id || 'Not configured yet'}
+                              {activeUpiId}
                             </div>
                           </div>
-                          {paySettings?.upi_id && (
-                            <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopyUpi}>
-                              {copied ? <Check size={14} color="#B7FF35" /> : <Copy size={14} />}
-                              {copied ? 'Copied' : 'Copy UPI ID'}
-                            </button>
-                          )}
+                          <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopyUpi}>
+                            {copied ? <Check size={14} color="#B7FF35" /> : <Copy size={14} />}
+                            {copied ? 'Copied' : 'Copy UPI ID'}
+                          </button>
                         </div>
 
                         {paySettings?.upi_id_image && (

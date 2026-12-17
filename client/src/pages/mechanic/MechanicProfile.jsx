@@ -3,6 +3,7 @@ import { Award, QrCode, Save, Upload } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import api from '../../services/api';
+import { DEFAULT_UPI_ADDRESS, DEFAULT_UPI_ID, DEFAULT_UPI_QR } from '../../utils/defaultPayment';
 
 export default function MechanicProfile() {
   const { user, refreshUser } = useAuth();
@@ -14,8 +15,8 @@ export default function MechanicProfile() {
     specialization: user?.specialization || '',
     availability_status: user?.availability_status || 'AVAILABLE',
     bio: user?.bio || '',
-    upi_id: user?.upi_id || '',
-    upi_address: user?.upi_address || '',
+    upi_id: user?.upi_id || DEFAULT_UPI_ID,
+    upi_address: user?.upi_address || DEFAULT_UPI_ADDRESS,
     upi_qr_image: user?.upi_qr_image || ''
   });
   const [saving, setSaving] = useState(false);
@@ -144,22 +145,27 @@ export default function MechanicProfile() {
             className="form-control"
             onChange={(e) => handleQrUpload(e.target.files[0])}
           />
-          {form.upi_qr_image && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 6 }}>
-              <img
-                src={form.upi_qr_image}
-                alt="Mechanic UPI QR"
-                style={{ maxWidth: 140, maxHeight: 140, borderRadius: 10, background: '#fff', padding: 6 }}
-              />
-              <button
-                type="button"
-                className="btn btn-danger btn-sm"
-                onClick={() => setForm({ ...form, upi_qr_image: '' })}
-              >
-                Remove QR Code
-              </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 6 }}>
+            <img
+              src={form.upi_qr_image || DEFAULT_UPI_QR}
+              alt="Mechanic UPI QR"
+              style={{ maxWidth: 150, maxHeight: 150, borderRadius: 10, background: '#fff', padding: 6 }}
+            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={{ fontSize: 12.5, color: '#B7FF35', fontWeight: 600 }}>
+                {form.upi_qr_image ? 'Custom Mechanic QR Active' : 'Permanent Default QR Active (Charan TP)'}
+              </span>
+              {form.upi_qr_image && (
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => setForm({ ...form, upi_qr_image: '' })}
+                >
+                  Revert to Default QR
+                </button>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

@@ -7,6 +7,7 @@ import { LoadingState, EmptyState } from '../../components/EmptyState';
 import StatusBadge from '../../components/StatusBadge';
 import InvoiceModal from '../../components/InvoiceModal';
 import { Modal } from '../../components/Modal';
+import { DEFAULT_UPI_ID, DEFAULT_UPI_QR } from '../../utils/defaultPayment';
 
 export default function AdminInvoices() {
   const { globalSearch } = useOutletContext() || { globalSearch: '' };
@@ -22,7 +23,7 @@ export default function AdminInvoices() {
   const [createForm, setCreateForm] = useState({ booking_id: '', additional_charges: 0, discount_amount: 0, tax_rate: 8.5, notes: '' });
   const [editForm, setEditForm] = useState({ service_charges: 0, labour_charges: 0, parts_charges: 0, additional_charges: 0, discount_amount: 0, tax_rate: 8.5 });
   const [paySettings, setPaySettings] = useState({
-    upi_id: '',
+    upi_id: DEFAULT_UPI_ID,
     upi_qr_image: '',
     upi_id_image: '',
     cash_on_service_note: 'Pay directly at the service center on the day of your service.'
@@ -264,8 +265,8 @@ export default function AdminInvoices() {
             <label className="form-label">Receiver UPI ID</label>
             <input
               className="form-control"
-              placeholder="e.g. apexdrive@okicici"
-              value={paySettings.upi_id || ''}
+              placeholder="e.g. charanchikku1095-1@okicici"
+              value={paySettings.upi_id || DEFAULT_UPI_ID}
               onChange={(e) => setPaySettings({ ...paySettings, upi_id: e.target.value })}
             />
           </div>
@@ -281,13 +282,13 @@ export default function AdminInvoices() {
                 className="form-control"
                 onChange={(e) => handleImageUpload('upi_qr_image', e.target.files[0])}
               />
-              {paySettings.upi_qr_image && (
-                <div style={{ textAlign: 'center' }}>
-                  <img
-                    src={paySettings.upi_qr_image}
-                    alt="UPI QR Preview"
-                    style={{ maxWidth: 160, maxHeight: 160, borderRadius: 8, background: '#fff', padding: 4 }}
-                  />
+              <div style={{ textAlign: 'center' }}>
+                <img
+                  src={paySettings.upi_qr_image || DEFAULT_UPI_QR}
+                  alt="UPI QR Preview"
+                  style={{ maxWidth: 160, maxHeight: 160, borderRadius: 8, background: '#fff', padding: 4 }}
+                />
+                {paySettings.upi_qr_image && (
                   <div>
                     <button
                       type="button"
@@ -295,11 +296,11 @@ export default function AdminInvoices() {
                       style={{ color: '#ff807d', marginTop: 4 }}
                       onClick={() => setPaySettings({ ...paySettings, upi_qr_image: '' })}
                     >
-                      Remove QR Photo
+                      Revert to Default QR
                     </button>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             <div style={{ padding: 14, borderRadius: 12, background: '#111512', border: '1px solid #292F2A', display: 'flex', flexDirection: 'column', gap: 10 }}>
