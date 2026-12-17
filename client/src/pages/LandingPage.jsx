@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import HeroCarVisual from '../components/HeroCarVisual';
+import InstallAppButton from '../components/InstallAppButton';
 import serviceBayImg from '../assets/service-bay.jpg';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -110,6 +111,7 @@ export default function LandingPage() {
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <InstallAppButton variant="secondary" size="md" />
             {user ? (
               <Link to={getDashboardHome()} className="btn btn-primary">
                 Open {user.role.charAt(0) + user.role.slice(1).toLowerCase()} Portal

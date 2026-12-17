@@ -10,6 +10,7 @@ import {
   X
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import InstallAppButton from '../components/InstallAppButton';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
@@ -159,6 +160,7 @@ export default function DashboardLayout({ navItems, portalLabel, onGlobalSearch 
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <InstallAppButton variant="secondary" size="sm" />
             {/* Notifications */}
             <div style={{ position: 'relative' }}>
               <button
