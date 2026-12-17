@@ -22,7 +22,10 @@ const adminRoutes = require('./routes/adminRoutes');
 const app = express();
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+const allowedOrigins = (
+  process.env.CLIENT_URL ||
+  'http://localhost:5173,https://vehicle-service-management-system-s.vercel.app'
+)
   .split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
